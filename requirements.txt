@@ -13,3 +13,10 @@ beautifulsoup4>=4.12.0
 lxml>=5.0.0
 langchain-text-splitters>=0.3.0
 tqdm>=4.66.0
+qdrant-client>=1.13.0
+fastembed>=0.7.0
+sentence-transformers>=3.3.0
+einops>=0.8.0
+python-dotenv>=1.0.0
+cohere>=5.20.0
+deepeval==4.3.4

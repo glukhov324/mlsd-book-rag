@@ -1,5 +1,3 @@
-"""EPUB → главы (spine) → чанки RecursiveCharacter внутри каждой главы."""
-
 from __future__ import annotations
 
 import re

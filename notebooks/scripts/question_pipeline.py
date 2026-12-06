@@ -104,10 +104,10 @@ VALIDATE_SYSTEM = f"""Ты независимый литературный ре�
 
 reason — одна конкретная фраза о главной причине отказа; если пара принята, верни пустую строку."""
 
-VALIDATE_SYSTEM_SCATTERED = (
-    VALIDATE_SYSTEM
-    + "\n\nДополнительное правило: полный ответ должен требовать все заявленные части. Evidence должен содержать дословные опоры из каждой необходимой части. Если одной части достаточно или связь между частями додумана, ставь accept=false."
-)
+VALIDATE_SYSTEM_SCATTERED = f"""\
+{VALIDATE_SYSTEM}
+
+Дополнительное правило: полный ответ должен требовать все заявленные части. Evidence должен содержать дословные опоры из каждой необходимой части. Если одной части достаточно или связь между частями додумана, ставь accept=false."""
 
 
 @dataclass(frozen=True)
@@ -207,27 +207,31 @@ def answer_length_ok(text: str) -> bool:
 
 
 def chunk_context(chunk: Chunk) -> str:
-    return (
-        f"Книга: {chunk.book_title}\n"
-        f"Глава: {chunk.chapter_id} (индекс {chunk.chapter_index})\n"
-        f"Чанк: {chunk.chunk_id}\n\n"
-        f"{chunk.text}"
-    )
+    return f"""\
+Книга: {chunk.book_title}
+Глава: {chunk.chapter_id} (индекс {chunk.chapter_index})
+Чанк: {chunk.chunk_id}
+
+{chunk.text}"""
 
 
 def chunks_context(chunks: Sequence[Chunk]) -> str:
     if len(chunks) == 1:
         return chunk_context(chunks[0])
-    header = (
-        f"Книга: {chunks[0].book_title}\n"
-        f"Глава: {chunks[0].chapter_id} (индекс {chunks[0].chapter_index})\n"
-    )
+    header = f"""\
+Книга: {chunks[0].book_title}
+Глава: {chunks[0].chapter_id} (индекс {chunks[0].chapter_index})
+"""
     parts = [header]
     for n, chunk in enumerate(chunks, start=1):
         parts.append(
-            f"--- часть {n} (чанк {chunk.chunk_id}) ---\n{chunk.text}\n"
+            f"""\
+--- часть {n} (чанк {chunk.chunk_id}) ---
+{chunk.text}
+"""
         )
-    return "\n".join(parts)
+    return """
+""".join(parts)
 
 
 def generate_question(
@@ -247,7 +251,10 @@ def generate_question(
             {"role": "system", "content": system},
             {
                 "role": "user",
-                "content": f"Фрагмент:\n\n{chunks_context(chunks)}",
+                "content": f"""\
+Фрагмент:
+
+{chunks_context(chunks)}""",
             },
         ],
         GENERATE_SCHEMA,
@@ -293,14 +300,15 @@ def validate_question(
             {"role": "system", "content": system},
             {
                 "role": "user",
-                "content": (
-                    f"Фрагмент:\n\n{chunks_context(chunks)}\n\n"
-                    f"Категория (генератор): {candidate.category.value}\n"
-                    f"Вопрос: {candidate.question}\n"
-                    f"Ответ ({word_count(candidate.answer)} слов): "
-                    f"{candidate.answer}\n"
-                    f"Цитата: {candidate.evidence}"
-                ),
+                "content": f"""\
+Фрагмент:
+
+{chunks_context(chunks)}
+
+Категория (генератор): {candidate.category.value}
+Вопрос: {candidate.question}
+Ответ ({word_count(candidate.answer)} слов): {candidate.answer}
+Цитата: {candidate.evidence}""",
             },
         ],
         VALIDATE_SCHEMA,
