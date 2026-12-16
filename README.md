@@ -30,3 +30,31 @@ RAG по книгам в формате EPUB с механизмом антис�
 - vanilla RAG с реранкингом;
 - multi-query RAG без реранкинга;
 - multi-query RAG с реранкингом
+
+## Запуск демо
+
+Демо — один контейнер: вопрос и выделенный текст по книге «Осуждён пожизненно». Лимит контейнера 4 CPU и 4 ГБ. Ключи читаются из `.env` в корне репозитория.
+
+В этот файл нужно дописать:
+
+```
+QDRANT_ENDPOINT=
+QDRANT_API_KEY=
+QDRANT_COLLECTION=demo-osuzhden-pozhiznenno
+OPENROUTER_API_KEY=
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+```
+
+`QDRANT_ENDPOINT`, `QDRANT_API_KEY` и `OPENROUTER_API_KEY` обязательны. `QDRANT_COLLECTION` — имя коллекции демо; если строку убрать, сервис возьмёт `demo-osuzhden-pozhiznenno`. `OPENROUTER_BASE_URL` можно не менять.
+
+Из корня репозитория:
+
+```
+docker compose -f demo_service/docker-compose.yml up --build
+```
+
+Если указанная коллекция пустая, при старте сервис индексирует книгу. Первый запуск из-за этого занимает несколько минут.
+
+- страница: http://127.0.0.1:8000/ui
+- проверка: http://127.0.0.1:8000/health
+- вызов: `POST http://127.0.0.1:8000/ask` с полями `question` и `selected_text`

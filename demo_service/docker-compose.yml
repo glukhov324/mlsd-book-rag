@@ -1,0 +1,29 @@
+services:
+  demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      additional_contexts:
+        books: ../notebooks/epubs
+    ports:
+      - "8000:8000"
+    cpus: "4"
+    mem_limit: 4g
+    env_file:
+      - ../.env
+    environment:
+      EPUB_PATH: /app/book.epub
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-demo-osuzhden-pozhiznenno}
+      GRADIO_ANALYTICS_ENABLED: "false"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 20
+      start_period: 600s
